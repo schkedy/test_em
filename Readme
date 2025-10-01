@@ -1,0 +1,68 @@
+# Test_EM - Subscription Service API
+
+Это тестовый проект на Go с использованием Gin и PostgreSQL, реализующий сервис подписок.
+
+---
+
+## 📦 Содержание проекта
+- **/cmd/server/main.go точка входа
+- **internal/** — основной код сервера
+- **db** — взаимодействие с базой данных через sqlc
+- **docker/** — Dockerfile и docker-compose для поднятия сервера, БД и миграций
+- **configs/** — конфигурационные файлы (`app.env`) для сервера
+
+---
+
+## 🚀 Запуск проекта через Docker Compose
+
+1. Клонируем репозиторий:
+
+```bash
+git clone https://github.com/schkedy/test_em.git
+cd test_em/docker
+docker compose up --build // или make docker
+
+postgres — база данных PostgreSQL (порт 5432 внутри контейнера)
+
+migrate — применяет миграции в базу
+
+server — Go сервер на Gin (порт 8080)
+
+DB_DRIVER=postgres
+DB_SOURCE=postgres://user:password@postgres:5432/dbname?sslmode=disable
+SERVER_ADDRESS=:8080
+
+Таблица subscriptions содержит следующие поля:
+
+Поле	Тип	Описание
+id	integer	Primary Key
+service_name	varchar	Название сервиса
+price	integer	Цена подписки
+start_date	date	Дата начала подписки
+end_date	date	Дата окончания подписки
+user_id	uuid	Идентификатор пользователя
+
+Доступные API
+
+В swagger/swagger.yaml
+
+В базе находятся:
+
+('Yandex Music', 125, '2025-05-01', '2027-09-01', '60601fee-2bf1-4721-ae6f-7636e79a0cba'),
+('Spotify', 200, '2024-01-01', '2025-01-01', '60601fee-2bf1-4721-ae6f-7636e79a0cba'),
+('Netflix', 500, '2023-07-01', '2026-07-01', '11111111-1111-1111-1111-111111111111'),
+('Apple Music', 150, '2025-02-01', '2026-02-01', '22222222-2222-2222-2222-222222222222'),
+('YouTube Premium', 300, '2022-10-01', '2025-10-01', '33333333-3333-3333-3333-333333333333');
+
+
+Используется Viper для конфигурации
+
+Логирование через стандартный пакет log с выводом даты, времени и файла
+
+Сервер и база находятся в одной Docker сети
+
+SQL-запросы и миграции управляются через sqlc и migrate
+
+Автор
+
+schkedy@gmail.com

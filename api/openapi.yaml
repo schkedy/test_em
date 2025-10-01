@@ -1,0 +1,389 @@
+openapi: 3.1.1
+info:
+  contact:
+    email: schkedy@gmail.com
+  description: Test job
+  title: Subscription service
+  version: 1.0.0
+externalDocs:
+  description: Find out more about Swagger
+  url: https://swagger.io
+servers:
+- url: http://localhost:8080
+tags:
+- description: endpoints to subscriptions
+  name: subscription
+- description: endpoints to check readiness of api
+  name: health
+paths:
+  /v1/subscriptions:
+    get:
+      description: Returns a paginated list of subscriptions
+      operationId: getListSubscriptions
+      parameters:
+      - description: Page number
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          default: 1
+          minimum: 1
+          type: integer
+        style: form
+      - description: Number of items per page
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 20
+          maximum: 100
+          minimum: 1
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/getListSubscriptions_200_response"
+          description: A paginated list of subscriptions
+      summary: Get list of subscriptions
+      tags:
+      - subscription
+    post:
+      description: Add a new subscription.
+      operationId: addSubscription
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Subscription"
+        description: Create a new sub in the store
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+          description: Successful operation
+        "400":
+          description: Invalid input
+        "422":
+          description: Validation exception
+        default:
+          description: Unexpected error
+      summary: Add a new subscription.
+      tags:
+      - subscription
+    put:
+      description: Update an existing subscription by Id.
+      operationId: updateSubscription
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Subscription"
+        description: Update an existent subscription
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+          description: Successful operation
+        "400":
+          description: Invalid ID supplied
+        "404":
+          description: Subscription not found
+        "422":
+          description: Validation exception
+        default:
+          description: Unexpected error
+      summary: Update an existing subscription.
+      tags:
+      - subscription
+  /v1/subscriptions/{subscriptionId}:
+    delete:
+      description: Delete a subscription.
+      operationId: deleteSubscription
+      parameters:
+      - description: Subscription id to delete
+        explode: false
+        in: path
+        name: subscriptionId
+        required: true
+        schema:
+          format: int64
+          type: integer
+        style: simple
+      responses:
+        "200":
+          description: Subscription deleted
+        "404":
+          description: Subscription not found
+        "400":
+          description: Invalid subscription value
+        default:
+          description: Unexpected error
+      summary: Deletes a subscription.
+      tags:
+      - subscription
+    get:
+      description: Return a single subscription
+      operationId: getSubscriptionById
+      parameters:
+      - description: ID of subscription to return
+        explode: false
+        in: path
+        name: subscriptionId
+        required: true
+        schema:
+          format: int64
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+          description: successful operation
+        "400":
+          description: Invalid ID supplied
+        "404":
+          description: Subs not found
+        default:
+          description: Unexpected error
+      summary: Get subscription by id
+      tags:
+      - subscription
+  /v1/subscriptions/total/ByUserService:
+    get:
+      description: "Returns the total cost of all subscriptions within a given period,\
+        \ filtered by user ID and service name."
+      operationId: getTotalSubscriptionCostByUserService
+      parameters:
+      - description: Start date of the period (YYYY-MM-DD)
+        explode: true
+        in: query
+        name: start_date
+        required: true
+        schema:
+          format: date
+          type: string
+        style: form
+      - description: End date of the period (YYYY-MM-DD)
+        explode: true
+        in: query
+        name: end_date
+        required: true
+        schema:
+          format: date
+          type: string
+        style: form
+      - description: User ID to filter by
+        explode: true
+        in: query
+        name: user_id
+        required: false
+        schema:
+          type: integer
+        style: form
+      - description: Service name to filter by
+        explode: true
+        in: query
+        name: service_name
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/getTotalSubscriptionCostByUserService_200_response"
+          description: Successfully retrieved total subscription cost
+      summary: Get total subscription cost by user and service
+      tags:
+      - subscription
+  /v1/subscriptions/total/ByUser:
+    get:
+      description: "Returns the total cost of all subscriptions within a given period,\
+        \ filtered by user ID."
+      operationId: getTotalSubscriptionCostByUser
+      parameters:
+      - description: Start date of the period (YYYY-MM-DD)
+        explode: true
+        in: query
+        name: start_date
+        required: true
+        schema:
+          format: date
+          type: string
+        style: form
+      - description: End date of the period (YYYY-MM-DD)
+        explode: true
+        in: query
+        name: end_date
+        required: true
+        schema:
+          format: date
+          type: string
+        style: form
+      - description: User ID to filter by
+        explode: true
+        in: query
+        name: user_id
+        required: false
+        schema:
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/getTotalSubscriptionCostByUserService_200_response"
+          description: Successfully retrieved total subscription cost
+      summary: Get total subscription cost by user
+      tags:
+      - subscription
+  /v1/subscriptions/total/ByService:
+    get:
+      description: "Returns the total cost of all subscriptions within a given period,\
+        \ filtered by service name."
+      operationId: getTotalSubscriptionCostByService
+      parameters:
+      - description: Start date of the period (YYYY-MM-DD)
+        explode: true
+        in: query
+        name: start_date
+        required: true
+        schema:
+          format: date
+          type: string
+        style: form
+      - description: End date of the period (YYYY-MM-DD)
+        explode: true
+        in: query
+        name: end_date
+        required: true
+        schema:
+          format: date
+          type: string
+        style: form
+      - description: Service name to filter by
+        explode: true
+        in: query
+        name: service_name
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/getTotalSubscriptionCostByUserService_200_response"
+          description: Successfully retrieved total subscription cost
+      summary: Get total subscription cost by service
+      tags:
+      - subscription
+  /v1/health:
+    get:
+      description: Check readiness
+      operationId: checkHealth
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/checkHealth_200_response"
+          description: Service is healthy
+      tags:
+      - health
+components:
+  schemas:
+    Subscription:
+      description: Hed
+      example:
+        endDate: 09-2027
+        price: 125
+        id: 11
+        serviceName: Yandex music
+        userId: 60601fee-2bf1-4721-ae6f-7636e79a0cba
+        startDate: 05-2025
+      properties:
+        id:
+          example: 11
+          format: int64
+          type: integer
+        serviceName:
+          example: Yandex music
+          type: string
+        price:
+          example: 125
+          format: int64
+          type: integer
+        startDate:
+          example: 05-2025
+          type: string
+        endDate:
+          example: 09-2027
+          type: string
+        userId:
+          example: 60601fee-2bf1-4721-ae6f-7636e79a0cba
+          format: uuid
+          type: string
+    getListSubscriptions_200_response:
+      example:
+        total: 0
+        limit: 1
+        page: 6
+        items:
+        - endDate: 09-2027
+          price: 125
+          id: 11
+          serviceName: Yandex music
+          userId: 60601fee-2bf1-4721-ae6f-7636e79a0cba
+          startDate: 05-2025
+        - endDate: 09-2027
+          price: 125
+          id: 11
+          serviceName: Yandex music
+          userId: 60601fee-2bf1-4721-ae6f-7636e79a0cba
+          startDate: 05-2025
+      properties:
+        total:
+          description: Total number of subscriptions
+          type: integer
+        page:
+          description: Current page number
+          type: integer
+        limit:
+          description: Items per page
+          type: integer
+        items:
+          items:
+            $ref: "#/components/schemas/Subscription"
+          type: array
+    getTotalSubscriptionCostByUserService_200_response:
+      example:
+        total_cost: 0
+      properties:
+        total_cost:
+          description: Total cost of subscriptions
+          type: integer
+    checkHealth_200_response:
+      example:
+        status: ok
+      properties:
+        status:
+          example: ok
+          type: string
